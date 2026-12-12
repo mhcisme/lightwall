@@ -1,6 +1,6 @@
 import type { BannerStyle } from '../core/types';
 import { newId } from '../core/store';
-import { PHRASES, THEMES, TEXT_SWATCHES, BG_SWATCHES } from '../data/fandom';
+import { PHRASES, TEXT_SWATCHES, BG_SWATCHES } from '../data/content';
 import { FONTS, Renderer } from '../render';
 import { $, esc, range, seg, swatches, toggle, type App, type View } from './kit';
 
@@ -28,6 +28,7 @@ export function editorView(app: App, root: HTMLElement): View {
   const txt = $<HTMLInputElement>(root, '#txt');
   const ctl = $(root, '.ctl');
   const r = new Renderer(pv, { maxDpr: 2 });
+  let lastGlow = 0.6;
 
   const sync = () => {
     const b = app.banner;
@@ -45,20 +46,19 @@ export function editorView(app: App, root: HTMLElement): View {
       ${seg('orient', 'Hold phone', [['landscape', 'Sideways'], ['portrait', 'Upright']], s.orient)}
 
       <h2>Colours</h2>
-      <div class="field"><span class="lbl">Group colours</span><div class="chips themes">${THEMES.map(
-        (t, i) => `<button type="button" class="chip theme" data-theme="${i}" style="--fg:${t.fg};--bg:${t.bg}">
-          <i aria-hidden="true"></i>${esc(t.group)}<small>${esc(t.fandom)}</small></button>`,
-      ).join('')}</div></div>
       ${swatches('fg', 'Text', TEXT_SWATCHES, s.fg)}
       ${swatches('bg', 'Background', BG_SWATCHES, s.bg)}
 
       <h2>Look</h2>
       ${range('size', 'Text size', 0.3, 0.95, 0.01, s.size, Math.round(s.size * 100) + '%')}
       ${seg('font', 'Font', (Object.keys(FONTS) as (keyof typeof FONTS)[]).map((f) => [f, FONTS[f].label]), s.font)}
-      ${range('glow', 'Glow', 0, 1, 0.05, s.glow, Math.round(s.glow * 100) + '%')}
       ${toggle('led', 'LED dots', s.led, 'Looks like a real light-up sign')}
       ${s.led ? range('ledRows', 'Dot rows', 12, 40, 1, s.ledRows, String(s.ledRows)) : ''}
-      ${seg('effect', 'Effect', [['none', 'None'], ['blink', 'Blink'], ['pulse', 'Pulse'], ['rainbow', 'Rainbow'], ['flash', 'Flash']], s.effect)}`;
+
+      <h2>Effects</h2>
+      ${toggle('glowOn', 'Glow', s.glow > 0, 'Neon halo around the text. Works with any effect below')}
+      ${s.glow > 0 ? range('glow', 'Glow strength', 0.1, 1, 0.05, s.glow, Math.round(s.glow * 100) + '%') : ''}
+      ${seg('effect', 'Animation', [['none', 'None'], ['blink', 'Blink'], ['pulse', 'Pulse'], ['rainbow', 'Rainbow'], ['flash', 'Flash']], s.effect)}`;
   };
 
   const setStyle = (patch: Partial<BannerStyle>, redraw: boolean) => {
@@ -79,10 +79,6 @@ export function editorView(app: App, root: HTMLElement): View {
       app.setBanner({ ...app.banner, text: p.text });
       txt.value = p.text;
       sync();
-    } else if (el.dataset.theme) {
-      const t = THEMES[Number(el.dataset.theme)];
-      setStyle({ fg: t.fg, bg: t.bg }, true);
-      app.toast(t.official ? `${t.group} official colours` : `${t.group}: fan colours, edit if needed`);
     } else if (el.dataset.act === 'show') {
       app.show({ scene: { kind: 'solo', text: app.banner.text, style: app.banner.style }, playlist: [app.banner], index: 0 });
     } else if (el.dataset.act === 'clear') {
@@ -116,6 +112,10 @@ export function editorView(app: App, root: HTMLElement): View {
     } else if (el.type === 'color') {
       setStyle({ [k]: el.value }, false);
       (el.parentElement as HTMLElement).style.setProperty('--c', el.value);
+    } else if (k === 'glowOn') {
+      // Off is stored as strength 0; turning it back on restores the last strength.
+      if (!el.checked) lastGlow = app.banner.style.glow || lastGlow;
+      setStyle({ glow: el.checked ? lastGlow : 0 }, true);
     } else if (el.type === 'checkbox') {
       setStyle({ [k]: el.checked }, true);
     }

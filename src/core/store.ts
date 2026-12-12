@@ -8,7 +8,7 @@ export const DEFAULT_STYLE: BannerStyle = {
   motion: 'scroll',
   dir: 'left',
   speed: 5,
-  glow: 0.6,
+  glow: 0, // glow is opt-in
   led: false,
   ledRows: 24,
   effect: 'none',

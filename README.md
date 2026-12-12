@@ -4,9 +4,8 @@ Turn your phone into a glowing fan sign for concerts: alone, or synced with frie
 
 ## Features
 
-- **Sign**: scrolling or still text, speed, direction, size, four fonts, neon glow, LED dot-matrix look, and effects (blink, pulse, rainbow, flash). Hold the phone sideways or upright. Korean, emoji and ♥ all work.
+- **Sign**: scrolling or still text, speed, direction, size, four fonts, LED dot-matrix look, an optional neon glow (off by default, adjustable strength), and effects (blink, pulse, rainbow, flash). Hold the phone sideways or upright. Korean, emoji and ♥ all work.
 - **Fan phrases**: one-tap Korean phrases idols read on signs (사랑해, 여기 봐줘, 손하트 해줘…), shown with their meaning.
-- **Group colours**: starter themes for 12 groups. Only TWICE and SEVENTEEN use published official colours; the rest are approximations. Check them in `src/data/fandom.ts`.
 - **Saved signs**: save one per song, then swipe between them while the sign is up.
 - **Group signs** (synced), shared by QR code:
   - *Spell*: one letter per phone, with an optional one-by-one reveal.

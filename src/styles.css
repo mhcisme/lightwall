@@ -53,7 +53,7 @@ small { color: var(--mute); }
 /* preview */
 .pv-wrap {
   aspect-ratio: 2 / 1; border-radius: 18px; overflow: hidden; background: #000;
-  box-shadow: 0 0 0 1px var(--line), 0 18px 40px -18px #ff3d8b55;
+  box-shadow: 0 0 0 1px var(--line);
   margin: 0 auto;
 }
 .portrait .pv-wrap { aspect-ratio: 9 / 16; width: min(100%, 220px); }
@@ -99,12 +99,6 @@ small { color: var(--mute); }
   background: var(--panel); font-weight: 700; font-size: 15px; line-height: 1.2; white-space: nowrap;
 }
 .chip small { font-weight: 500; font-size: 12px; }
-.chip.theme { flex-direction: row; align-items: center; gap: 8px; }
-.chip.theme small { margin-left: 2px; }
-.chip.theme i {
-  width: 18px; height: 18px; border-radius: 50%; background: var(--fg);
-  box-shadow: 0 0 0 3px var(--bg), 0 0 8px var(--fg);
-}
 
 .seg { display: flex; flex-wrap: wrap; gap: 4px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 4px; }
 .seg button {

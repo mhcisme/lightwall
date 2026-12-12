@@ -26,6 +26,8 @@ export interface Banner {
   id: string;
   text: string;
   style: BannerStyle;
+  /** Saved signs only: when this sign last changed (ms since 1970), for syncing between devices. */
+  updatedAt?: number;
 }
 
 /**

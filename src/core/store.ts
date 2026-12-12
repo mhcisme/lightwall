@@ -1,4 +1,5 @@
 import type { Banner, BannerStyle, GroupConfig } from './types';
+import { readJSON, writeJSON } from './storage';
 
 export const DEFAULT_STYLE: BannerStyle = {
   fg: '#ff3d8b',
@@ -78,37 +79,52 @@ export const newId = () => Math.random().toString(36).slice(2, 10);
 export function sanitizeBanner(o: unknown): Banner | null {
   if (!o || typeof o !== 'object') return null;
   const b = o as Rec;
-  return { id: typeof b.id === 'string' ? b.id : newId(), text: cleanText(b.text), style: sanitizeStyle(b.style) };
+  const out: Banner = { id: typeof b.id === 'string' ? b.id : newId(), text: cleanText(b.text), style: sanitizeStyle(b.style) };
+  // Signs saved before syncing existed have no time; they count as older than any other copy.
+  if (typeof b.updatedAt === 'number' && Number.isFinite(b.updatedAt) && b.updatedAt > 0) out.updatedAt = b.updatedAt;
+  return out;
 }
 
-/* ---- persistence (localStorage now; swap for native storage later) ---- */
+const sameSign = (a: Banner, b: Banner) => a.text === b.text && JSON.stringify(a.style) === JSON.stringify(b.style);
+
+/**
+ * Stamp the saved signs that changed between two versions of the list: new
+ * signs, edited signs and signs that moved. Unchanged signs keep their time,
+ * so syncing only sends what really changed.
+ */
+export function stampChanges(prev: readonly Banner[], next: readonly Banner[], now = Date.now()): Banner[] {
+  const before = new Map(prev.map((b) => [b.id, b]));
+  // A sign "moved" when the sign before it changed, looking only at signs in
+  // both lists. Adding or deleting a sign elsewhere doesn't count as moving.
+  const both = (list: readonly Banner[]) => list.filter((b) => before.has(b.id) && next.some((n) => n.id === b.id));
+  const predecessors = (list: readonly Banner[]) => new Map(both(list).map((b, i, a) => [b.id, i ? a[i - 1].id : '']));
+  const was = predecessors(prev);
+  const is = predecessors(next);
+  return next.map((b) => {
+    const old = before.get(b.id);
+    const changed = !old || was.get(b.id) !== is.get(b.id) || !sameSign(old, b);
+    return changed ? { ...b, updatedAt: now } : b;
+  });
+}
+
+/* ---- persistence: see storage.ts ---- */
 
 const KEY_DRAFT = 'idoled.draft.v1';
 const KEY_SAVED = 'idoled.saved.v1';
 
-function read(key: string): unknown {
-  try {
-    const raw = localStorage.getItem(key);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
-}
-function write(key: string, v: unknown) {
-  try {
-    localStorage.setItem(key, JSON.stringify(v));
-  } catch {
-    /* private mode or full: the app still works, it just won't remember */
-  }
-}
-
-export const loadDraft = (): Banner | null => sanitizeBanner(read(KEY_DRAFT));
-export const saveDraft = (b: Banner) => write(KEY_DRAFT, b);
-export function loadSaved(): Banner[] {
-  const v = read(KEY_SAVED);
+export const loadDraft = async (): Promise<Banner | null> => sanitizeBanner(await readJSON(KEY_DRAFT));
+export const saveDraft = (b: Banner) => writeJSON(KEY_DRAFT, b);
+export async function loadSaved(): Promise<Banner[]> {
+  const v = await readJSON(KEY_SAVED);
   return Array.isArray(v) ? v.map(sanitizeBanner).filter((b): b is Banner => !!b) : [];
 }
-export const storeSaved = (list: Banner[]) => write(KEY_SAVED, list);
+export const storeSaved = (list: Banner[]) => writeJSON(KEY_SAVED, list);
+
+/*
+ * Small per-device settings (install tip dismissed, display flipped) stay
+ * synchronous in localStorage: they are read while drawing, and losing them
+ * costs nothing.
+ */
 export function readFlag(key: string): string | null {
   try {
     return localStorage.getItem('idoled.' + key);

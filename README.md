@@ -1,4 +1,4 @@
-# Lightwall
+# idoLED
 
 Turn your phone into a glowing fan sign for concerts: alone, or synced with friends into one giant sign.
 
@@ -53,7 +53,7 @@ The code is laid out to be wrapped with [Capacitor](https://capacitorjs.com):
 
 ```bash
 npm i @capacitor/core @capacitor/cli @capacitor/ios @capacitor/android
-npx cap init Lightwall com.example.lightwall --web-dir dist
+npx cap init idoLED com.example.idoled --web-dir dist
 npm run build && npx cap add ios && npx cap add android
 ```
 
@@ -62,6 +62,6 @@ What native adds over the web version: setting brightness to maximum automatical
 ## Known limits of the web version
 
 - **iPhone**: Safari can't put a web page in fullscreen. Add the app to the Home Screen and open it from there to get no browser bars.
-- **iPhone**: the page can't lock rotation, so Lightwall rotates the drawing itself when the phone is held sideways with rotation lock on. If the text comes out upside down, tap **Flip**.
+- **iPhone**: the page can't lock rotation, so idoLED rotates the drawing itself when the phone is held sideways with rotation lock on. If the text comes out upside down, tap **Flip**.
 - Web pages can't set screen brightness. Remind people to turn it up.
 - Group sync is only as good as the phones' clocks: usually within about 0.1 s, which is fine for Spell and Wave, and slightly visible in a fast Wall scroll.

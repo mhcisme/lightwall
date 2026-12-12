@@ -1,6 +1,6 @@
 {
-  "name": "Lightwall: fan signs for your phone",
-  "short_name": "Lightwall",
+  "name": "idoLED: fan signs for your phone",
+  "short_name": "idoLED",
   "description": "Turn your phone into a glowing LED fan sign, alone or synced with friends.",
   "start_url": "./",
   "scope": "./",

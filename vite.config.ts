@@ -17,7 +17,7 @@ function offlineServiceWorker(): Plugin {
     });
 
   return {
-    name: 'lightwall-offline-sw',
+    name: 'idoled-offline-sw',
     apply: 'build',
     generateBundle(_, bundle) {
       const files = [
@@ -28,7 +28,7 @@ function offlineServiceWorker(): Plugin {
       ].map((f) => (f === './' ? f : './' + f.replace(/\\/g, '/')));
       const version = createHash('sha1').update(files.join('|')).digest('hex').slice(0, 10);
       const source = `// generated at build time
-const CACHE = 'lightwall-${version}';
+const CACHE = 'idoled-${version}';
 const FILES = ${JSON.stringify(files)};
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(FILES)).then(() => self.skipWaiting()));

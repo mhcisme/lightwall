@@ -86,7 +86,7 @@ export const platform = {
   async share(url: string, text: string): Promise<'shared' | 'copied' | 'failed'> {
     if (navigator.share) {
       try {
-        await navigator.share({ url, text, title: 'Lightwall group sign' });
+        await navigator.share({ url, text, title: 'idoLED group sign' });
         return 'shared';
       } catch (e) {
         if ((e as DOMException)?.name === 'AbortError') return 'failed';

@@ -12,7 +12,7 @@ import { createDisplay } from './ui/display';
 
 const root = document.getElementById('app')!;
 root.innerHTML = `
-  <header class="top"><b class="logo"><i aria-hidden="true"></i>Lightwall</b>
+  <header class="top"><b class="logo"><i aria-hidden="true"></i><span>ido<span class="led">LED</span></span></b>
     <span>Fan signs for your phone</span></header>
   <div class="install" hidden>
     <p><b>Tip for iPhone:</b> tap <b>Share → Add to Home Screen</b>. Opened from there, your sign fills the whole screen with no browser bars.</p>

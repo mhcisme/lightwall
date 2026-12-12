@@ -37,13 +37,14 @@ small { color: var(--mute); }
   display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap;
   padding: calc(14px + env(safe-area-inset-top, 0px)) 0 12px;
 }
-.top span { color: var(--mute); font-size: 14px; }
+.top > span { color: var(--mute); font-size: 14px; }
 .logo { font-size: 20px; letter-spacing: -0.01em; display: inline-flex; align-items: center; gap: 8px; }
 .logo i {
   width: 22px; height: 14px; border-radius: 3px; background:
     radial-gradient(circle, var(--accent) 1.4px, transparent 1.9px) 0 0 / 4px 4px, #000;
   box-shadow: 0 0 10px #ff3d8b88;
 }
+.logo .led { color: var(--accent); text-shadow: 0 0 10px #ff3d8b88; }
 .install {
   display: flex; gap: 12px; align-items: center; background: var(--panel); border: 1px solid var(--line);
   border-radius: var(--r); padding: 10px 12px; margin-bottom: 12px; font-size: 14px;

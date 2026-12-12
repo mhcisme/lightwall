@@ -83,8 +83,8 @@ export function sanitizeBanner(o: unknown): Banner | null {
 
 /* ---- persistence (localStorage now; swap for native storage later) ---- */
 
-const KEY_DRAFT = 'lightwall.draft.v1';
-const KEY_SAVED = 'lightwall.saved.v1';
+const KEY_DRAFT = 'idoled.draft.v1';
+const KEY_SAVED = 'idoled.saved.v1';
 
 function read(key: string): unknown {
   try {
@@ -111,14 +111,14 @@ export function loadSaved(): Banner[] {
 export const storeSaved = (list: Banner[]) => write(KEY_SAVED, list);
 export function readFlag(key: string): string | null {
   try {
-    return localStorage.getItem('lightwall.' + key);
+    return localStorage.getItem('idoled.' + key);
   } catch {
     return null;
   }
 }
 export function writeFlag(key: string, v: string) {
   try {
-    localStorage.setItem('lightwall.' + key, v);
+    localStorage.setItem('idoled.' + key, v);
   } catch {
     /* ignore */
   }

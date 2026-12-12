@@ -2,7 +2,7 @@ import type { GroupConfig } from '../core/types';
 import { Renderer } from '../render';
 import { $, esc, type App, type View } from './kit';
 
-const seatKey = (code: string) => 'lightwall.seat.' + code.slice(-24);
+const seatKey = (code: string) => 'idoled.seat.' + code.slice(-24);
 
 export function joinView(app: App, root: HTMLElement, leave: () => void): View & { load(code: string, cfg: GroupConfig | null): void } {
   let cfg: GroupConfig | null = null;

@@ -8,6 +8,7 @@ Turn your phone into a glowing fan sign for concerts: alone, or synced with frie
 - **Fan phrases**: one-tap Korean phrases idols read on signs (사랑해, 여기 봐줘, 손하트 해줘…), shown with their meaning.
 - **Translate**: switch the message between English, 한국어 and 日本語 with one tap. Built-in fan phrases have checked translations that work offline. Anything else you type is translated by Claude (see below) and remembered on the phone, so switching back and forth is free and works offline afterwards.
 - **Saved signs**: save one per song, then swipe between them while the sign is up.
+- **Account (optional)**: sign in with an emailed code to back up saved signs and get them on any phone. Everything else works without an account, and offline.
 - **Group signs** (synced), shared by QR code:
   - *Spell*: one letter per phone, with an optional one-by-one reveal.
   - *Wall*: one message scrolls across every phone as if they were a single screen.
@@ -30,7 +31,7 @@ Flashing effects stay under 3 flashes per second, following photosensitivity gui
 ```bash
 npm install
 npm run dev        # http://localhost:5173, also reachable from your phone on the same Wi-Fi
-npm test           # sync math, link encoding, flash-rate limits
+npm test           # sync math, link encoding, flash-rate limits, account sync
 npm run build      # static files in dist/
 ```
 
@@ -43,6 +44,17 @@ Typed messages are translated by Claude through a small server function, `api/tr
 - **Model:** defaults to `claude-opus-5-5`. Set `TRANSLATE_MODEL` (e.g. `claude-haiku-5-5`) to switch without changing code.
 - **Cost:** with Opus 5.5, roughly half a cent to one cent per *new* translation. Phrasebook phrases and repeats cost nothing.
 - **Limits:** each server instance allows 15 translations per minute per person and 600 per hour in total. That's best effort, because serverless instances don't share memory. **Set a monthly spend limit on the key in the Claude Console**: that's the real protection against a surprise bill.
+
+## Accounts setup (Supabase)
+
+Accounts are optional and private: each person sees only their own signs. The phone's copy is the one that counts while you use the app; the account is a backup that syncs in the background (`src/account/`). Signed-out visitors never download the sign-in code.
+
+1. **Database:** in the Supabase dashboard, open SQL Editor → New query, paste `supabase/migrations/0001_accounts.sql`, and run it. It creates the tables, locks every row to its owner, and adds in-app account deletion.
+2. **Email codes:** under Authentication → Emails (templates), add `{{ .Token }}` to the **Magic Link** and **Confirm signup** templates, e.g. `<p>Your idoLED code: <b>{{ .Token }}</b></p>`. The app signs in with the code, not the link.
+3. **Sending email:** Supabase's built-in sender only delivers to your project's team members, a few per hour: fine for testing. Before launch, connect a real sender (e.g. Resend) under Authentication → Emails → SMTP settings.
+4. **Apple / Google:** their buttons appear by themselves once the providers are switched on under Authentication → Sign In / Providers. Add your site's address under Authentication → URL Configuration → Redirect URLs.
+
+The project's URL and publishable key are in `src/account/config.ts`. Both are public by design (they ship in every copy of the app); row-level security is what protects the data. To build without accounts, set `VITE_SUPABASE_URL=` (empty).
 
 ## Put it online (needed for group links)
 
@@ -59,7 +71,7 @@ VITE_PUBLIC_URL=https://your-site.example/ npm run build
 The code is laid out to be wrapped with [Capacitor](https://capacitorjs.com):
 
 - Everything device-specific lives in `src/platform.ts` (wake lock, fullscreen, orientation, copy/share, clock). Swap those for Capacitor plugins such as `@capacitor-community/keep-awake`, `@capacitor/screen-orientation`, `@capacitor/share` and a screen-brightness plugin. The rest of the app doesn't change.
-- Storage goes through `src/core/store.ts`.
+- Storage goes through `src/core/storage.ts`, which is async so Capacitor Preferences can replace localStorage (iOS can clear a web view's localStorage when space runs low).
 - `base: './'` in `vite.config.ts` makes the build load correctly inside the native web view.
 
 ```bash

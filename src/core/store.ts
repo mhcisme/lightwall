@@ -88,22 +88,15 @@ export function sanitizeBanner(o: unknown): Banner | null {
 const sameSign = (a: Banner, b: Banner) => a.text === b.text && JSON.stringify(a.style) === JSON.stringify(b.style);
 
 /**
- * Stamp the saved signs that changed between two versions of the list: new
- * signs, edited signs and signs that moved. Unchanged signs keep their time,
- * so syncing only sends what really changed.
+ * Stamp the saved signs that were added or edited between two versions of the
+ * list. Unchanged signs keep their time, so syncing only sends what changed.
+ * (Order is tracked separately: see account/sync.ts.)
  */
 export function stampChanges(prev: readonly Banner[], next: readonly Banner[], now = Date.now()): Banner[] {
   const before = new Map(prev.map((b) => [b.id, b]));
-  // A sign "moved" when the sign before it changed, looking only at signs in
-  // both lists. Adding or deleting a sign elsewhere doesn't count as moving.
-  const both = (list: readonly Banner[]) => list.filter((b) => before.has(b.id) && next.some((n) => n.id === b.id));
-  const predecessors = (list: readonly Banner[]) => new Map(both(list).map((b, i, a) => [b.id, i ? a[i - 1].id : '']));
-  const was = predecessors(prev);
-  const is = predecessors(next);
   return next.map((b) => {
     const old = before.get(b.id);
-    const changed = !old || was.get(b.id) !== is.get(b.id) || !sameSign(old, b);
-    return changed ? { ...b, updatedAt: now } : b;
+    return !old || !sameSign(old, b) ? { ...b, updatedAt: now } : b;
   });
 }
 

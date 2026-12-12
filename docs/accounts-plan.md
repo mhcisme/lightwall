@@ -107,7 +107,7 @@ The SQL lives in `supabase/migrations/` in the repo.
 - Privacy policy page on the site. App Privacy label: email, user ID, user content (signs); used for app functionality only; no tracking.
 - Screenshots, app icon at 1024px (generated from the existing `public/icons/icon.svg`), age rating.
 
-## Order of work (step 1 done)
+## Order of work (steps 1–3 done in code; see "Status" below)
 
 1. **Storage interface and Banner timestamps.** No visible change; existing tests keep passing.
 2. **Supabase schema + RLS, and the auth module on the web:** Apple (web), Google (web), email code. The account screen.
@@ -143,3 +143,10 @@ Steps 1–3 can be built and tested in this environment. Real Apple and Google s
 - Android app (the same code later; Google sign-in is already included).
 - Paid features.
 - Translation changes.
+
+## Status
+
+- **Done:** storage interface and timestamps; database migration (`supabase/migrations/0001_accounts.sql`); email-code sign-in; account screen (name, sync status, sign out, delete account); sync (merge, tombstones, order, retries).
+- **Changed from the plan:** sign order is one list on the profile (`profiles.sign_order` + `order_updated_at`) instead of a `position` per sign, so moving a sign doesn't rewrite every row. Times are millisecond numbers from the device. Account deletion is a database function (`delete_my_account`), so no server function or service key is needed.
+- **Waiting on you:** run the migration; add `{{ .Token }}` to the email templates; Apple and Google sign-in (needs the developer accounts).
+- **Next:** iOS shell (step 4). Note for then: when a Sign in with Apple user deletes their account, Apple also expects the app to revoke their Apple token.

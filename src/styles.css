@@ -239,3 +239,34 @@ input[type='range'] { width: 100%; accent-color: var(--accent); height: 32px; ma
 @media (min-width: 700px) {
   h1 { font-size: 36px; }
 }
+
+/* account */
+.acct-btn {
+  margin-left: auto; align-self: center; min-height: 36px; padding: 6px 14px; border-radius: 18px;
+  border: 1px solid var(--line); background: var(--panel); font-size: 14px; font-weight: 650;
+}
+.acct-btn.in {
+  width: 36px; padding: 0; border-radius: 50%; display: grid; place-items: center;
+  background: var(--accent); color: var(--accent-ink); border-color: transparent; font-size: 16px;
+}
+.back { display: inline-block; margin: 2px 0 6px; font-size: 15px; text-decoration: none; }
+.acct-form { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.acct-form .btn.big { margin: 10px 0 6px; }
+.acct-form small { text-align: center; }
+.txt.code { font-size: 28px; letter-spacing: 0.3em; text-align: center; font-variant-numeric: tabular-nums; }
+.err { color: #ff8a8a; font-size: 14px; margin: 6px 0; }
+.btn.social { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0; background: #fff; color: #111; border-color: transparent; }
+.btn.social.apple { background: #000; color: #fff; border-color: #fff4; }
+.btn.social svg { width: 20px; height: 20px; flex: none; }
+.or { display: flex; align-items: center; gap: 12px; color: var(--mute); font-size: 13px; margin: 14px 0 4px; }
+.or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.sync-status { border-radius: var(--r); padding: 12px 14px; background: var(--panel); border: 1px solid var(--line); margin: 10px 0 4px; font-weight: 550; }
+.sync-status.ok::before { content: '✓ '; color: #39ff88; }
+.sync-status.warn { border-color: #ffb02e66; }
+.sync-status:empty { display: none; }
+.btn.danger { color: #ff8a8a; border-color: #ff8a8a55; }
+.btn.danger:not(.ghost) { background: #b3002d; color: #fff; border-color: transparent; }
+.confirm { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.nudge { align-items: center; }
+.nudge .x { background: none; border: 0; color: var(--mute); font-size: 22px; line-height: 1; padding: 4px 6px; }
+.acct-form .txt, .field .txt#a-name, .confirm .txt { padding-right: 14px; font-size: 18px; }

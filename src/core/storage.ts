@@ -76,9 +76,12 @@ export async function readJSON(key: string): Promise<unknown> {
 }
 
 export function writeJSON(key: string, value: unknown): Promise<void> {
-  const raw = JSON.stringify(value);
+  return writeRaw(key, JSON.stringify(value));
+}
+
+function writeRaw(key: string, value: string): Promise<void> {
   const kv = current;
-  const p = queue.then(() => kv.set(key, raw)).catch(() => {});
+  const p = queue.then(() => kv.set(key, value)).catch(() => {});
   queue = p;
   return p;
 }
@@ -89,3 +92,13 @@ export function removeKey(key: string): Promise<void> {
   queue = p;
   return p;
 }
+
+/** The same storage in the shape the Supabase client wants, for keeping the sign-in session. */
+export const authStorage = {
+  async getItem(key: string) {
+    await queue;
+    return current.get(key).catch(() => null);
+  },
+  setItem: (key: string, value: string) => writeRaw(key, value),
+  removeItem: (key: string) => removeKey(key),
+};

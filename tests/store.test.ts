@@ -62,11 +62,8 @@ describe('stampChanges', () => {
     expect(times(stampChanges(prev, [prev[0], prev[2], prev[3]], 9))).toEqual({ a: 1, c: 1, d: 1 });
   });
 
-  it('stamps the signs whose order changed when one moves up', () => {
-    const t = times(stampChanges(prev, [prev[0], prev[2], prev[1], prev[3]], 9));
-    expect(t.a).toBe(1);
-    expect(t.c).toBe(9);
-    expect(t.b).toBe(9);
+  it('stamps nothing when signs are reordered (order syncs separately)', () => {
+    expect(times(stampChanges(prev, [prev[0], prev[2], prev[1], prev[3]], 9))).toEqual({ a: 1, b: 1, c: 1, d: 1 });
   });
 
   it('stamps an edited sign', () => {

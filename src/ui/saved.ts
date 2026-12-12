@@ -1,11 +1,21 @@
 import { Renderer } from '../render';
+import { readFlag, writeFlag } from '../core/store';
 import { esc, type App, type View } from './kit';
 
 export function savedView(app: App, root: HTMLElement): View {
   const render = () => {
     const list = app.saved;
+    const acct = app.account;
+    const nudge = acct.enabled && acct.ready && !acct.user && list.length > 0 && readFlag('backupTip') !== 'off';
     root.innerHTML = `
       <h1>My signs</h1>
+      ${
+        nudge
+          ? `<div class="install nudge"><p><b>Back up your signs.</b> Sign in to keep them safe and get them on any phone.</p>
+             <button type="button" class="btn sm" data-act="account">Sign in</button>
+             <button type="button" class="x" data-act="nudge-off" aria-label="Hide this">×</button></div>`
+          : ''
+      }
       ${
         list.length
           ? `<p class="note">While a sign is up, swipe to move to the next one: handy between songs.</p>
@@ -57,6 +67,11 @@ export function savedView(app: App, root: HTMLElement): View {
       render();
       app.toast(`Deleted “${gone.text}”`);
     } else if (d.go) app.go('sign');
+    else if (d.act === 'account') app.openAccount();
+    else if (d.act === 'nudge-off') {
+      writeFlag('backupTip', 'off');
+      render();
+    }
   });
 
   return { enter: render, leave() {} };

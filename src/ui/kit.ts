@@ -1,3 +1,4 @@
+import type { Account } from '../account/account';
 import type { Banner } from '../core/types';
 import type { Clock } from '../platform';
 import type { Scene } from '../render';
@@ -16,10 +17,12 @@ export interface App {
   banner: Banner;
   saved: Banner[];
   clock: Clock;
+  account: Account;
   setBanner(b: Banner): void;
   setSaved(list: Banner[]): void;
   show(o: ShowOptions): void;
   go(tab: Tab): void;
+  openAccount(): void;
   toast(msg: string): void;
 }
 

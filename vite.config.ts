@@ -1,5 +1,5 @@
 import { defineConfig } from 'vitest/config';
-import type { Plugin } from 'vite';
+import { loadEnv, type Plugin } from 'vite';
 import { createHash } from 'node:crypto';
 import { readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -64,11 +64,40 @@ self.addEventListener('fetch', (e) => {
   };
 }
 
-export default defineConfig({
+/**
+ * `npm run dev` serves POST /api/translate the same way Vercel does, using
+ * ANTHROPIC_API_KEY from your shell or from .env.local (never committed).
+ */
+function devTranslateApi(env: Record<string, string>): Plugin {
+  return {
+    name: 'idoled-dev-translate',
+    apply: 'serve',
+    configureServer(server) {
+      server.middlewares.use('/api/translate', async (req, res) => {
+        const { handleTranslate } = await server.ssrLoadModule('/server/translate.ts');
+        const chunks: Buffer[] = [];
+        for await (const c of req) chunks.push(c as Buffer);
+        const headers = new Headers({ 'content-type': String(req.headers['content-type'] ?? '') });
+        if (req.headers.origin) headers.set('origin', String(req.headers.origin));
+        const request = new Request('http://localhost/api/translate', {
+          method: req.method,
+          headers,
+          body: req.method === 'POST' ? Buffer.concat(chunks) : undefined,
+        });
+        const response: Response = await handleTranslate(request, env);
+        res.statusCode = response.status;
+        response.headers.forEach((v, k) => res.setHeader(k, v));
+        res.end(await response.text());
+      });
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   // Relative paths: works from any folder on a web host and inside a
   // Capacitor (native app) web view without changes.
   base: './',
-  plugins: [offlineServiceWorker()],
+  plugins: [offlineServiceWorker(), devTranslateApi({ ...loadEnv(mode, process.cwd(), ''), ...process.env } as Record<string, string>)],
   build: { target: 'es2020' },
   test: { include: ['tests/**/*.test.ts'] },
-});
+}));

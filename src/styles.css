@@ -89,6 +89,16 @@ small { color: var(--mute); }
   position: absolute; right: 4px; top: 50%; translate: 0 -50%; width: 44px; height: 44px;
   border: 0; background: none; font-size: 24px; color: var(--mute);
 }
+.langs { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.langs span { color: var(--mute); font-size: 14px; margin-right: 4px; }
+.langs button {
+  min-height: 40px; padding: 6px 14px; border-radius: 20px; border: 1px solid var(--line); background: var(--panel);
+  font-weight: 600; font-size: 15px;
+}
+.langs button[aria-pressed='true'] { border-color: var(--accent); color: var(--ink); box-shadow: inset 0 0 0 1px var(--accent); }
+.langs button[aria-busy='true'] { opacity: 0.6; }
+.langs.busy button { pointer-events: none; }
+.langs button[aria-busy='true']::after { content: '…'; }
 .note { color: var(--mute); font-size: 15px; margin: 6px 0 12px; }
 .note b { color: var(--ink); }
 

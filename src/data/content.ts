@@ -1,21 +1,25 @@
-/** Things fans hold up. Korean first: it's what idols read fastest. */
-export const PHRASES: { text: string; meaning: string }[] = [
-  { text: '사랑해', meaning: 'I love you' },
-  { text: '보고 싶었어', meaning: 'I missed you' },
-  { text: '여기 봐줘', meaning: 'Look here' },
-  { text: '손하트 해줘', meaning: 'Finger heart please' },
-  { text: '윙크 해줘', meaning: 'Wink please' },
-  { text: '이름 불러줘', meaning: 'Say my name' },
-  { text: '꽃길만 걷자', meaning: 'Only flower roads ahead' },
-  { text: '우리 오래 보자', meaning: "Let's stay together long" },
-  { text: '수고했어', meaning: 'You worked so hard' },
-  { text: '최고야', meaning: "You're the best" },
-  { text: '고마워', meaning: 'Thank you' },
-  { text: '영원히 함께', meaning: 'Together forever' },
-  { text: 'LOOK HERE ♥', meaning: '' },
-  { text: 'FINGER HEART PLS', meaning: '' },
-  { text: 'SARANGHAE', meaning: '' },
-  { text: '♥ ♥ ♥', meaning: '' },
+export type Lang = 'en' | 'ko' | 'ja';
+
+/**
+ * Fan phrases in all three languages, written the way fans actually write
+ * them: casual Korean (반말), Japanese uchiwa style, ALL CAPS English.
+ * These switch language instantly and offline. Korean is listed first in
+ * the app because it's what idols read fastest.
+ */
+export const PHRASES: Record<Lang, string>[] = [
+  { ko: '사랑해', en: 'I LOVE YOU', ja: '愛してる' },
+  { ko: '보고 싶었어', en: 'I MISSED YOU', ja: '会いたかった' },
+  { ko: '여기 봐줘', en: 'LOOK HERE', ja: 'こっち見て' },
+  { ko: '손하트 해줘', en: 'FINGER HEART PLS', ja: '指ハートして' },
+  { ko: '윙크 해줘', en: 'WINK PLS', ja: 'ウインクして' },
+  { ko: '손 흔들어줘', en: 'WAVE AT ME', ja: '手を振って' },
+  { ko: '이름 불러줘', en: 'SAY MY NAME', ja: '名前呼んで' },
+  { ko: '꽃길만 걷자', en: 'ONLY FLOWER PATHS AHEAD', ja: '花道だけ歩こう' },
+  { ko: '우리 오래 보자', en: "LET'S STAY TOGETHER LONG", ja: 'ずっと一緒にいようね' },
+  { ko: '수고했어', en: 'YOU DID GREAT', ja: 'お疲れさま' },
+  { ko: '최고야', en: "YOU'RE THE BEST", ja: '最高' },
+  { ko: '고마워', en: 'THANK YOU', ja: 'ありがとう' },
+  { ko: '영원히 함께', en: 'TOGETHER FOREVER', ja: 'ずっと一緒' },
 ];
 
 export const TEXT_SWATCHES = ['#ffffff', '#ff3d8b', '#ffd400', '#39ff88', '#3dd6ff', '#b07cff', '#ff6a3d'];

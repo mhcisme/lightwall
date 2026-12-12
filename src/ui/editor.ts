@@ -3,6 +3,7 @@ import { newId } from '../core/store';
 import { PHRASES, TEXT_SWATCHES, BG_SWATCHES } from '../data/content';
 import { FONTS, Renderer } from '../render';
 import { $, esc, range, seg, swatches, toggle, type App, type View } from './kit';
+import { langRow, onLangClick, refreshLangRow } from './langs';
 
 const NUMERIC = new Set(['size', 'speed', 'glow', 'ledRows']);
 
@@ -16,10 +17,10 @@ export function editorView(app: App, root: HTMLElement): View {
         <input id="txt" class="txt" maxlength="120" autocomplete="off" autocapitalize="characters" enterkeyhint="done" placeholder="Type your sign">
         <button type="button" class="clear" data-act="clear" aria-label="Clear message">×</button>
       </div>
+      ${langRow('')}
     </div>
     <div class="chips" aria-label="Fan phrases">${PHRASES.map(
-      (p, i) => `<button type="button" class="chip" data-phrase="${i}"${p.meaning ? ` title="${esc(p.meaning)}"` : ''}>
-        ${esc(p.text)}${p.meaning ? `<small>${esc(p.meaning)}</small>` : ''}</button>`,
+      (p, i) => `<button type="button" class="chip" data-phrase="${i}" lang="ko">${esc(p.ko)}<small lang="en">${esc(p.en)}</small></button>`,
     ).join('')}</div>
     <div class="ctl"></div>
     <div class="actions"><button type="button" class="btn" data-act="save">Save to my signs</button></div>`;
@@ -34,6 +35,7 @@ export function editorView(app: App, root: HTMLElement): View {
     const b = app.banner;
     r.set({ kind: 'solo', text: b.text, style: b.style });
     root.classList.toggle('portrait', b.style.orient === 'portrait');
+    refreshLangRow(root, b.text);
   };
 
   const controls = () => {
@@ -72,12 +74,18 @@ export function editorView(app: App, root: HTMLElement): View {
   root.addEventListener('click', (e) => {
     const el = (e.target as HTMLElement).closest<HTMLElement>('button');
     if (!el) return;
-    if (el.dataset.k && el.dataset.v !== undefined) {
+    if (el.dataset.lang) {
+      onLangClick(el, app, () => app.banner.text, (t) => {
+        txt.value = t;
+        app.setBanner({ ...app.banner, text: t });
+        sync();
+      });
+    } else if (el.dataset.k && el.dataset.v !== undefined) {
       setStyle({ [el.dataset.k]: value(el.dataset.k, el.dataset.v) }, true);
     } else if (el.dataset.phrase) {
       const p = PHRASES[Number(el.dataset.phrase)];
-      app.setBanner({ ...app.banner, text: p.text });
-      txt.value = p.text;
+      app.setBanner({ ...app.banner, text: p.ko });
+      txt.value = p.ko;
       sync();
     } else if (el.dataset.act === 'show') {
       app.show({ scene: { kind: 'solo', text: app.banner.text, style: app.banner.style }, playlist: [app.banner], index: 0 });

@@ -6,6 +6,7 @@ Turn your phone into a glowing fan sign for concerts: alone, or synced with frie
 
 - **Sign**: scrolling or still text, speed, direction, size, four fonts, LED dot-matrix look, an optional neon glow (off by default, adjustable strength), and effects (blink, pulse, rainbow, flash). Hold the phone sideways or upright. Korean, emoji and ♥ all work.
 - **Fan phrases**: one-tap Korean phrases idols read on signs (사랑해, 여기 봐줘, 손하트 해줘…), shown with their meaning.
+- **Translate**: switch the message between English, 한국어 and 日本語 with one tap. Built-in fan phrases have checked translations that work offline. Anything else you type is translated by Claude (see below) and remembered on the phone, so switching back and forth is free and works offline afterwards.
 - **Saved signs**: save one per song, then swipe between them while the sign is up.
 - **Group signs** (synced), shared by QR code:
   - *Spell*: one letter per phone, with an optional one-by-one reveal.
@@ -32,6 +33,16 @@ npm run dev        # http://localhost:5173, also reachable from your phone on th
 npm test           # sync math, link encoding, flash-rate limits
 npm run build      # static files in dist/
 ```
+
+## Translation setup
+
+Typed messages are translated by Claude through a small server function, `api/translate.ts` (shared logic in `server/translate.ts`). The API key stays on the server and never reaches phones.
+
+- **Locally:** put `ANTHROPIC_API_KEY=...` in `.env.local` (git ignores it), then run `npm run dev`. Without a key, the built-in phrases still work; typed text shows "Translation isn't set up on this server".
+- **On Vercel:** add `ANTHROPIC_API_KEY` under Project → Settings → Environment Variables. Optionally set `ALLOWED_ORIGIN` to your site's address (e.g. `https://idoled.vercel.app`), so other websites can't use your translator from a browser.
+- **Model:** defaults to `claude-opus-5-5`. Set `TRANSLATE_MODEL` (e.g. `claude-haiku-5-5`) to switch without changing code.
+- **Cost:** with Opus 5.5, roughly half a cent to one cent per *new* translation. Phrasebook phrases and repeats cost nothing.
+- **Limits:** each server instance allows 15 translations per minute per person and 600 per hour in total. That's best effort, because serverless instances don't share memory. **Set a monthly spend limit on the key in the Claude Console**: that's the real protection against a surprise bill.
 
 ## Put it online (needed for group links)
 

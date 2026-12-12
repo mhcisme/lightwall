@@ -6,6 +6,7 @@ import { encodeGroup } from '../core/sync';
 import { Renderer } from '../render';
 import { platform } from '../platform';
 import { $, esc, seg, stepper, toggle, type App, type View } from './kit';
+import { langRow, onLangClick, refreshLangRow } from './langs';
 
 const MODES: { id: GroupMode; name: string; what: string }[] = [
   { id: 'spell', name: 'Spell', what: 'One big letter per phone. Easiest to read from the stage.' },
@@ -52,7 +53,7 @@ export function groupView(app: App, root: HTMLElement, join: (code: string) => v
       ).join('')}</div>
 
       ${g.mode === 'wave' ? '' : `<div class="field"><label class="lbl" for="gtxt">Message</label>
-        <input id="gtxt" class="txt" maxlength="${MAX_TEXT}" autocomplete="off" autocapitalize="characters" value="${esc(text)}" placeholder="${g.mode === 'spell' ? 'e.g. 사랑해 or OPPA' : 'e.g. WE LOVE YOU ♥'}"></div>`}
+        <input id="gtxt" class="txt" maxlength="${MAX_TEXT}" autocomplete="off" autocapitalize="characters" value="${esc(text)}" placeholder="${g.mode === 'spell' ? 'e.g. 사랑해 or OPPA' : 'e.g. WE LOVE YOU ♥'}">${langRow(text)}</div>`}
 
       ${g.mode === 'spell'
         ? `<div class="field"><span class="lbl">Phones</span><p class="big-num">${c.n} <small>one per letter${spellCount(text) > 12 ? ': that’s a lot of friends, try fewer letters' : ''}</small></p></div>`
@@ -113,7 +114,12 @@ export function groupView(app: App, root: HTMLElement, join: (code: string) => v
     const el = (e.target as HTMLElement).closest<HTMLElement>('button');
     if (!el) return;
     const d = el.dataset;
-    if (d.mode) {
+    if (d.lang) {
+      await onLangClick(el, app, () => text, (t) => {
+        text = t;
+        refresh(); // the phone count can change with the text
+      });
+    } else if (d.mode) {
       g.mode = d.mode as GroupMode;
       refresh();
     } else if (d.k && d.v !== undefined) {
@@ -155,6 +161,7 @@ export function groupView(app: App, root: HTMLElement, join: (code: string) => v
       r.set({ kind: 'overview', cfg: cfg() });
       const num = root.querySelector('.big-num');
       if (num) num.innerHTML = `${cfg().n} <small>one per letter</small>`;
+      refreshLangRow(root, text);
     } else if (el.dataset.k === 'heart' || el.dataset.k === 'reveal') {
       g[el.dataset.k] = el.checked;
       refresh();
